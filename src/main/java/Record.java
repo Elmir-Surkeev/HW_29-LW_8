@@ -5,6 +5,7 @@ public class Record {
     private final Car car;
     private final LocalDateTime localDateTimeStart = LocalDateTime.now();
     private LocalDateTime localDateTimeEnd;
+    private long deposit = 0;
 
     @Override
     public String toString() {
@@ -14,6 +15,15 @@ public class Record {
                 ", localDateTimeEnd=" + localDateTimeEnd +
                 '}';
     }
+
+    public long getDeposit() {
+        return deposit;
+    }
+
+    public void setDeposit(long deposit) {
+        this.deposit = deposit;
+    }
+
 
     public Record(Car car) {
         this.car = car;
