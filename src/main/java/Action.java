@@ -83,7 +83,7 @@ public class Action {
             int choice = sc.nextInt();
             switch (choice) {
                 case 1:
-                    // getMinMaxAvgDeposit()
+                    c();
                     break;
                 case 2:
                     // getDepositByDay()
@@ -121,6 +121,33 @@ public class Action {
         }
     }
 
+    public void getMinMaxAvgDeposit() {
+        long min = Long.MAX_VALUE;
+        long max = Long.MIN_VALUE;
+        long sum = 0;
+        int count = 0;
+
+        for (Record record : journal) {
+            if (record.getLocalDateTimeEnd() == null) continue;
+
+            long deposit = record.getDeposit();
+
+            if (deposit < min) min = deposit;
+            if (deposit > max) max = deposit;
+            sum += deposit;
+            count++;
+        }
+
+        if (count == 0) {
+            System.out.println("Нет данных");
+            return;
+        }
+
+        System.out.println("Минимальный заработок: " + min);
+        System.out.println("Максимальный заработок: " + max);
+        System.out.println("Средний заработок: " + (sum / count));
+        System.out.println("Общий заработок: " + sum);
+    }
 
 
 
@@ -153,7 +180,7 @@ public class Action {
                 record.getLocalDateTimeEnd()
         );
 
-       // System.out.println("Машина пробыла на парковке: " + minutes + " минут");
+       // System.out.println("Машина пробыла на парковке: " + minutes +" минут");
         return minutes;
     }
 
