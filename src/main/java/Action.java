@@ -1,19 +1,19 @@
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class Action {
     //После изменить на 200 количество максимально машин в городе
     private final int MAX_COUNT_CARS = 20;
     private final int MAX_WEIGHT_IN_PARKING = 20;
-    private final int DAYS = 2;
-    private final int COIN = 10;
+    //изменить дни работы в конце
+    private final int DAYS = 10;
+    private final int COIN = 2;
     private final List<Car> cars = new ArrayList<>();
     private List<Record> journal = new ArrayList<>();
     private final Random rand = new Random();
+    private Scanner sc = new Scanner(System.in);
     public void startApp() {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime ldtEnd = now.plusDays(DAYS);
@@ -22,7 +22,7 @@ public class Action {
         createCars(cars);
         int counter = 0;
 
-        for (LocalDateTime i= now; i.isBefore(ldtEnd); i=i.plusMinutes(5)){
+        for (LocalDateTime i = now; i.isBefore(ldtEnd); i = i.plusMinutes(5)) {
             //метод для переключения состояние машины
             Car car = cars.get(rand.nextInt(MAX_COUNT_CARS));
             changeState(car);
@@ -34,14 +34,10 @@ public class Action {
                     journal.add(record);
                     car.setParked(true);
                     counter++;
-                }
-
-                else if (counter >= MAX_WEIGHT_IN_PARKING) {
+                } else if (counter >= MAX_WEIGHT_IN_PARKING) {
                     System.out.println("Парковка заполнена!");
                 }
-            }
-
-            else if (car.getState() == State.IN_TRANSIT) {
+            } else if (car.getState() == State.IN_TRANSIT) {
                 if (car.isParked()) {
                     for (Record record : journal) {
                         if (record.getCar().getId().equals(car.getId())
@@ -67,10 +63,66 @@ public class Action {
                 }
             }
         }
+        printJournal();
 
-        // Вывод журнала
-       printJournal();
+        System.out.println("Симуляция 30 дней прошла успешно");
+        System.out.println(
+                "Введите 1 для вывода мин, макс, сред заработок за период симуляций" +
+                        "\n 2 для заработка за определенный день" +
+                        "\n 3 для десяти машин стоявших на парковке больше всего" +
+                        "\n 4 для количества машин стоящих менее 30 мин" +
+                        "\n 5 по номеру машины вывод дней когда она была на парковке" +
+                        "\n 6 процент загруженности парковки в день" +
+                        "\n 7 список машин за определенный час/день" +
+                        "\n 8 гистограмма среднего кол занятых мест каждый день" +
+                        "\n 9 ежедневный средний заработок за весь период" +
+                        "\n 10 общее кол машин припаркованных менее 30 мин в день"
+        );
+
+        try {
+            int choice = sc.nextInt();
+            switch (choice) {
+                case 1:
+                    // getMinMaxAvgDeposit()
+                    break;
+                case 2:
+                    // getDepositByDay()
+                    break;
+                case 3:
+                    // getTopTenCarsByTime()
+                    break;
+                case 4:
+                    // getCountCarsLessThan30Min()
+                    break;
+                case 5:
+                    // getCarHistoryById()
+                    break;
+                case 6:
+                    // getParkingLoadPercent()
+                    break;
+                case 7:
+                    // getCarsByHourAndDay()
+                    break;
+                case 8:
+                    // drawHistogramAvgOccupied()
+                    break;
+                case 9:
+                    // drawHistogramDailyEarnings()
+                    break;
+                case 10:
+                    // drawHistogramCarsLessThan30Min()
+                    break;
+                default:
+                    System.out.println("Введите корректное значение от 1 до 10");
+            }
+        } catch (InputMismatchException e) {
+            System.out.println("Ошибка — введите число!");
+            sc.nextLine();
+        }
     }
+
+
+
 
     //Помогает выставлять чеки обратите внимание !!!
     public long calculatePaidTime(Record record) {
@@ -101,7 +153,7 @@ public class Action {
                 record.getLocalDateTimeEnd()
         );
 
-        System.out.println("Машина пробыла на парковке: " + minutes + " минут");
+       // System.out.println("Машина пробыла на парковке: " + minutes + " минут");
         return minutes;
     }
 
