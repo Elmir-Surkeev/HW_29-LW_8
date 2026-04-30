@@ -83,7 +83,7 @@ public class Action {
             int choice = sc.nextInt();
             switch (choice) {
                 case 1:
-                    c();
+                    getMinMaxAvgDeposit();
                     break;
                 case 2:
                     // getDepositByDay()
