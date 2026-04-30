@@ -1,11 +1,10 @@
-import java.util.UUID;
-
 public class Car {
     private String id;
     private State state;
+    private boolean isParked = false;
 
-    public Car() {
-        this.id = UUID.randomUUID().toString();
+    public Car(int i) {
+        this.id = String.valueOf(i);
         this.state = State.IN_TRANSIT;
     }
 
@@ -22,6 +21,9 @@ public class Car {
     public void setState(State state) {
         this.state = state;
     }
+
+    public boolean isParked() { return isParked; }
+    public void setParked(boolean parked) { isParked = parked; }
 
     @Override
     public String toString() {
