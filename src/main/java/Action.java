@@ -95,19 +95,19 @@ public class Action {
                     getCarHistoryById();
                     break;
                 case 6:
-                    // getParkingLoadPercent()
+                    getParkingLoadPercent();
                     break;
                 case 7:
-                    // getCarsByHourAndDay()
+                    getCarsByHourAndDay();
                     break;
                 case 8:
-                    // drawHistogramAvgOccupied()
+                    drawHistogramAvgOccupied();
                     break;
                 case 9:
-                    // drawHistogramDailyEarnings()
+                    drawHistogramDailyEarnings();
                     break;
                 case 10:
-                    // drawHistogramCarsLessThan30Min()
+                    drawHistogramCarsLessThanHalfHour();
                     break;
                 default:
                     System.out.println("Введите корректное значение от 1 до 10");
@@ -140,10 +140,12 @@ public class Action {
             return;
         }
 
-        System.out.println("Минимальный заработок: " + min);
-        System.out.println("Максимальный заработок: " + max);
-        System.out.println("Средний заработок: " + (sum / count));
-        System.out.println("Общий заработок: " + sum);
+        System.out.println(
+                "Минимальный заработок: " + min +
+                        "\nМаксимальный заработок: " + max +
+                        "\nСредний заработок: " + (sum / count) +
+                        "\nОбщий заработок: " + sum
+        );
     }
 
     public void getDepositByDay() {
@@ -233,7 +235,7 @@ public class Action {
         }
 
         if (!found) {
-            System.out.println("Машина с ID " + searchId + " не найдена");
+            System.out.println("Машина с Id " + searchId + " не найдена");
         }
     }
 
@@ -266,7 +268,7 @@ public class Action {
 
     public void printJournal (){
         for (Record record : journal) {
-            System.out.println("ID: " + record.getCar().getId());
+            System.out.println("Id: " + record.getCar().getId());
             System.out.println("Статус: " + record.getCar().getState());
             System.out.println("Оплачено: " + record.getDeposit());
             printTime(record.getLocalDateTimeStart());
@@ -299,4 +301,229 @@ public class Action {
         System.out.println(time.format(formatter));
     }
 
+
+    public void getParkingLoadPercent() {
+        System.out.println("Введите дату (dd.MM.yyyy):");
+        String input = sc.next();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate searchDate = LocalDate.parse(input, formatter);
+
+        int totalOccupied = 0;
+        int iterations = 0;
+
+        LocalDateTime dayStart = searchDate.atTime(0, 0);
+        LocalDateTime dayEnd = searchDate.atTime(23, 59);
+
+        for (LocalDateTime t = dayStart; t.isBefore(dayEnd); t = t.plusMinutes(5)) {
+            int occupiedNow = 0;
+
+            for (Record record : journal) {
+                boolean started = !record.getLocalDateTimeStart().isAfter(t);
+                boolean notEnded = record.getLocalDateTimeEnd() == null
+                        || record.getLocalDateTimeEnd().isAfter(t);
+
+                if (started && notEnded) {
+                    occupiedNow++;
+                }
+            }
+
+            totalOccupied += occupiedNow;
+            iterations++;
+        }
+
+        if (iterations == 0) {
+            System.out.println("Нет данных");
+            return;
+        }
+
+        double avgOccupied = (double) totalOccupied / iterations;
+        double percent = (avgOccupied / MAX_WEIGHT_IN_PARKING) * 100;
+
+        System.out.printf("Среднее занятых мест: %.1f%n", avgOccupied);
+        System.out.printf("Средняя загруженность: %.1f%%%n", percent);
+        System.out.printf("Свободных мест: %.1f%n", MAX_WEIGHT_IN_PARKING - avgOccupied);
+    }
+
+    public void drawHistogramAvgOccupied() {
+        Canvas canvas = new Canvas(80, 20);
+        canvas.drawBorder("*");
+        canvas.printTextLine(2, 1, "Среднее занятых мест по дням");
+
+        LocalDate start = journal.get(0).getLocalDateTimeStart().toLocalDate();
+
+        double[] avgPerDay = new double[DAYS];
+        double maxVal = 0;
+
+        for (int d = 0; d < DAYS; d++) {
+            LocalDate day = start.plusDays(d);
+            LocalDateTime dayStart = day.atTime(0, 0);
+            LocalDateTime dayEnd = day.atTime(23, 59);
+
+            int totalOccupied = 0;
+            int iterations = 0;
+
+            for (LocalDateTime t = dayStart; t.isBefore(dayEnd); t = t.plusMinutes(5)) {
+                int occupiedNow = 0;
+
+                for (Record record : journal) {
+                    boolean started = !record.getLocalDateTimeStart().isAfter(t);
+                    boolean notEnded = record.getLocalDateTimeEnd() == null
+                            || record.getLocalDateTimeEnd().isAfter(t);
+
+                    if (started && notEnded) {
+                        occupiedNow++;
+                    }
+                }
+                totalOccupied += occupiedNow;
+                iterations++;
+            }
+
+            avgPerDay[d] = iterations > 0 ? (double) totalOccupied / iterations : 0;
+            if (avgPerDay[d] > maxVal) maxVal = avgPerDay[d];
+        }
+
+        int chartHeight = canvas.getHeight() - 3;
+        int barWidth = (canvas.getWidth() - 2) / DAYS;
+
+        for (int d = 0; d < DAYS; d++) {
+            int barHeight = maxVal > 0
+                    ? (int) (avgPerDay[d] / maxVal * chartHeight)
+                    : 0;
+            int x = 1 + d * barWidth;
+
+            for (int h = 0; h < barHeight; h++) {
+                int y = canvas.getHeight() - 2 - h;
+                canvas.setPixel(x, y, "$");
+            }
+
+            canvas.printTextLine(x, canvas.getHeight() - 1, String.valueOf(d + 1));
+        }
+
+        System.out.println(canvas);
+    }
+
+    public void drawHistogramDailyEarnings() {
+        Canvas canvas = new Canvas(80, 20);
+        canvas.drawBorder("*");
+        canvas.printTextLine(2, 1, "Средний заработок по дням");
+
+        LocalDate start = journal.get(0).getLocalDateTimeStart().toLocalDate();
+
+        long[] earningsPerDay = new long[DAYS];
+        long maxVal = 0;
+
+        for (int d = 0; d < DAYS; d++) {
+            LocalDate day = start.plusDays(d);
+            long total = 0;
+            int count = 0;
+
+            for (Record record : journal) {
+                if (record.getLocalDateTimeEnd() == null) continue;
+                if (!record.getLocalDateTimeStart().toLocalDate().equals(day)) continue;
+
+                total += record.getDeposit();
+                count++;
+            }
+
+            earningsPerDay[d] = count > 0 ? total / count : 0;
+            if (earningsPerDay[d] > maxVal) maxVal = earningsPerDay[d];
+        }
+
+        int chartHeight = canvas.getHeight() - 3;
+        int barWidth = (canvas.getWidth() - 2) / DAYS;
+
+        for (int d = 0; d < DAYS; d++) {
+            int barHeight = maxVal > 0
+                    ? (int) ((double) earningsPerDay[d] / maxVal * chartHeight)
+                    : 0;
+            int x = 1 + d * barWidth;
+
+            for (int h = 0; h < barHeight; h++) {
+                int y = canvas.getHeight() - 2 - h;
+                canvas.setPixel(x, y, "$");
+            }
+
+            canvas.printTextLine(x, canvas.getHeight() - 1, String.valueOf(d + 1));
+        }
+
+        System.out.println(canvas);
+    }
+    public void getCarsByHourAndDay() {
+        System.out.println("Введите дату (dd.MM.yyyy):");
+        String inputDate = sc.next();
+        System.out.println("Введите час (0-23):");
+        int hour = sc.nextInt();
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate searchDate = LocalDate.parse(inputDate, formatter);
+
+        boolean found = false;
+
+        for (Record record : journal) {
+            LocalDate recordDate = record.getLocalDateTimeStart().toLocalDate();
+            int recordHour = record.getLocalDateTimeStart().getHour();
+
+            if (recordDate.equals(searchDate) && recordHour == hour) {
+                found = true;
+                System.out.println("ID: " + record.getCar().getId());
+                printTime(record.getLocalDateTimeStart());
+
+                if (record.getLocalDateTimeEnd() != null) {
+                    System.out.println("Выехал: ");
+                    printTime(record.getLocalDateTimeEnd());
+                } else {
+                    System.out.println("Ещё на парковке");
+                }
+                System.out.println("----------");
+            }
+        }
+
+        if (!found) {
+            System.out.println("За этот час машин не найдено");
+        }
+    }
+    public void drawHistogramCarsLessThanHalfHour() {
+        Canvas canvas = new Canvas(80, 20);
+        canvas.drawBorder("*");
+        canvas.printTextLine(2, 1, "Машин менее 30 мин по дням");
+
+        LocalDate start = journal.get(0).getLocalDateTimeStart().toLocalDate();
+
+        int[] countPerDay = new int[DAYS];
+        int maxVal = 0;
+
+        for (int d = 0; d < DAYS; d++) {
+            LocalDate day = start.plusDays(d);
+
+            for (Record record : journal) {
+                if (record.getLocalDateTimeEnd() == null) continue;
+                if (!record.getLocalDateTimeStart().toLocalDate().equals(day)) continue;
+
+                if (calculateMinutes(record) < 30) {
+                    countPerDay[d]++;
+                }
+            }
+
+            if (countPerDay[d] > maxVal) maxVal = countPerDay[d];
+        }
+
+        int chartHeight = canvas.getHeight() - 3;
+        int barWidth = (canvas.getWidth() - 2) / DAYS;
+
+        for (int d = 0; d < DAYS; d++) {
+            int barHeight = maxVal > 0
+                    ? (int) ((double) countPerDay[d] / maxVal * chartHeight)
+                    : 0;
+            int x = 1 + d * barWidth;
+
+            for (int h = 0; h < barHeight; h++) {
+                int y = canvas.getHeight() - 2 - h;
+                canvas.setPixel(x, y, "$");
+            }
+
+            canvas.printTextLine(x, canvas.getHeight() - 1, String.valueOf(d + 1));
+        }
+
+        System.out.println(canvas);
+    }
 }
