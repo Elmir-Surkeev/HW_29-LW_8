@@ -3,9 +3,14 @@ import java.time.LocalDateTime;
 public class Record {
     //Есть возможность просто сделать String и просто получать getID();
     private final Car car;
-    private final LocalDateTime localDateTimeStart = LocalDateTime.now();
+    private LocalDateTime localDateTimeStart;
     private LocalDateTime localDateTimeEnd;
     private long deposit = 0;
+
+    public Record(Car car, LocalDateTime i) {
+        this.car = car;
+        this.localDateTimeStart = i;
+    }
 
     @Override
     public String toString() {
@@ -22,11 +27,6 @@ public class Record {
 
     public void setDeposit(long deposit) {
         this.deposit = deposit;
-    }
-
-
-    public Record(Car car) {
-        this.car = car;
     }
 
     public Car getCar() {
