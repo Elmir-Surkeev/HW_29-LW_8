@@ -343,7 +343,6 @@ public class Action {
         System.out.printf("Средняя загруженность: %.1f%%%n", percent);
         System.out.printf("Свободных мест: %.1f%n", MAX_WEIGHT_IN_PARKING - avgOccupied);
     }
-
     public void drawHistogramAvgOccupied() {
         Canvas canvas = new Canvas(80, 20);
         canvas.drawBorder("*");
@@ -401,7 +400,6 @@ public class Action {
 
         System.out.println(canvas);
     }
-
     public void drawHistogramDailyEarnings() {
         Canvas canvas = new Canvas(80, 20);
         canvas.drawBorder("*");
