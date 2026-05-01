@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -86,7 +87,7 @@ public class Action {
                     getMinMaxAvgDeposit();
                     break;
                 case 2:
-                    // getDepositByDay()
+                    getDepositByDay();
                     break;
                 case 3:
                     // getTopTenCarsByTime()
@@ -149,7 +150,27 @@ public class Action {
         System.out.println("Общий заработок: " + sum);
     }
 
+    public void getDepositByDay() {
+        System.out.println("\"Введите дату (dd.MM.yyyy):");
+        String input = sc.next();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate searchDate = LocalDate.parse(input, formatter);
 
+        long totalDeposit = 0;
+
+        for (Record record : journal) {
+            if (record.getLocalDateTimeEnd() == null) continue;
+
+            LocalDate recordDate = record.getLocalDateTimeStart().toLocalDate();
+
+            if (recordDate.equals(searchDate)) {
+                totalDeposit += record.getDeposit();
+            }
+        }
+
+        System.out.println("Дата: " + input);
+        System.out.println("Общий заработок за день " + totalDeposit);
+    }
 
     //Помогает выставлять чеки обратите внимание !!!
     public long calculatePaidTime(Record record) {
@@ -210,14 +231,12 @@ public class Action {
         }
     }
 
-    //метод для смены состояния с вероятностью 3%
+    //метод для смены состояния с вероятностью 5%
     public void changeState(Car car){
         if (Math.random() < 0.5){
             car.setState(car.getState().toggle());
            //System.out.println("Состояние машины изменилось");
 
-        }else {
-           // System.out.println("Состояние машины не изменилось");
         }
     }
 
