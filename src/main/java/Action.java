@@ -1,14 +1,13 @@
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 public class Action {
-    //После изменить на 200 количество максимально машин в городе
-    private final int MAX_COUNT_CARS = 20;
+    private final int MAX_COUNT_CARS = 200;
     private final int MAX_WEIGHT_IN_PARKING = 20;
-    //изменить дни работы в конце
-    private final int DAYS = 10;
+    private final int DAYS = 30;
     private final int COIN = 2;
     private final List<Car> cars = new ArrayList<>();
     private List<Record> journal = new ArrayList<>();
@@ -18,12 +17,10 @@ public class Action {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime ldtEnd = now.plusDays(DAYS);
 
-        //Создали 200 машин
         createCars(cars);
         int counter = 0;
 
         for (LocalDateTime i = now; i.isBefore(ldtEnd); i = i.plusMinutes(5)) {
-            //метод для переключения состояние машины
             Car car = cars.get(rand.nextInt(MAX_COUNT_CARS));
             changeState(car);
 
@@ -44,7 +41,6 @@ public class Action {
                                 && record.getLocalDateTimeEnd() == null) {
                             record.setLocalDateTimeEnd(i);
 
-                            //берем минуты сколько был пользователь
                             long counterMinutes = calculateMinutes(record);
 
                             if (counterMinutes < 30) {
@@ -83,19 +79,19 @@ public class Action {
             int choice = sc.nextInt();
             switch (choice) {
                 case 1:
-                    c();
+                    getMinMaxAvgDeposit();
                     break;
                 case 2:
-                    // getDepositByDay()
+                    getDepositByDay();
                     break;
                 case 3:
-                    // getTopTenCarsByTime()
+                    getTopTenCarsByTime();
                     break;
                 case 4:
-                    // getCountCarsLessThan30Min()
+                    getCountCarsLessThanHalfHour();
                     break;
                 case 5:
-                    // getCarHistoryById()
+                    getCarHistoryById();
                     break;
                 case 6:
                     // getParkingLoadPercent()
@@ -149,9 +145,97 @@ public class Action {
         System.out.println("Общий заработок: " + sum);
     }
 
+    public void getDepositByDay() {
+        System.out.println("\"Введите дату (dd.MM.yyyy):");
+        String input = sc.next();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        LocalDate searchDate = LocalDate.parse(input, formatter);
+
+        long totalDeposit = 0;
+
+        for (Record record : journal) {
+            if (record.getLocalDateTimeEnd() == null) continue;
+
+            LocalDate recordDate = record.getLocalDateTimeStart().toLocalDate();
+
+            if (recordDate.equals(searchDate)) {
+                totalDeposit += record.getDeposit();
+            }
+        }
+
+        System.out.println("Дата: " + input);
+        System.out.println("Общий заработок за день " + totalDeposit + " центов");
+    }
 
 
-    //Помогает выставлять чеки обратите внимание !!!
+    public void getTopTenCarsByTime() {
+        List<Record> recordsTopTenCarByTime = new ArrayList<>(journal);
+
+        recordsTopTenCarByTime.sort((a, b) -> {
+            long minA = calculateMinutes(a);
+            long minB = calculateMinutes(b);
+            return Long.compare(minB, minA);
+        });
+
+        int limit = Math.min(recordsTopTenCarByTime.size(), 10);
+
+        for (int i = 0; i < limit; i++) {
+            Record record = recordsTopTenCarByTime.get(i);
+            System.out.println((i + 1) + " Id " + record.getCar().getId()
+                    + " Время: " + calculateMinutes(record) + " минут");
+        }
+
+    }
+
+    public void getCountCarsLessThanHalfHour() {
+        int countCarLessHalfHour = 0;
+
+        for (Record record : journal) {
+
+            if (record.getLocalDateTimeEnd() == null) continue;
+
+            long minutes = calculateMinutes(record);
+
+            if (minutes < 30) {
+                countCarLessHalfHour++;
+            }
+
+        }
+
+        System.out.println("Количество машин стоявших менее 30 минут: " + countCarLessHalfHour);
+    }
+
+    public void getCarHistoryById() {
+        System.out.println("Введите Id машины: ");
+        String searchId = sc.next();
+
+        boolean found = false;
+
+        for (Record record : journal) {
+
+            if (record.getCar().getId().equals(searchId)) {
+                found = true;
+                System.out.println("Дата заезда: ");
+                printTime(record.getLocalDateTimeStart());
+
+                if (record.getLocalDateTimeEnd() != null) {
+                    System.out.println("Дата выезда: ");
+                    printTime(record.getLocalDateTimeEnd());
+                    System.out.println("Оплачено: " + record.getDeposit());
+                } else {
+                    System.out.println("Ещё на парковке");
+                }
+
+                System.out.println("----------");
+            }
+
+        }
+
+        if (!found) {
+            System.out.println("Машина с ID " + searchId + " не найдена");
+        }
+    }
+
     public long calculatePaidTime(Record record) {
         LocalDateTime start = record.getLocalDateTimeStart();
         LocalDateTime end = record.getLocalDateTimeEnd();
@@ -167,8 +251,6 @@ public class Action {
     }
 
 
-
-    //Помогает считывать минуты обратите внимание !!!
     public long calculateMinutes(Record record) {
         if (record.getLocalDateTimeEnd() == null) {
             System.out.println("Машина ещё на парковке");
@@ -180,7 +262,6 @@ public class Action {
                 record.getLocalDateTimeEnd()
         );
 
-       // System.out.println("Машина пробыла на парковке: " + minutes +" минут");
         return minutes;
     }
 
@@ -202,7 +283,6 @@ public class Action {
         }
     }
 
-    //метод создания авто
     public void createCars(List<Car> cars) {
         for (int i=0; i< MAX_COUNT_CARS; i++){
             Car car = new Car(i);
@@ -210,18 +290,13 @@ public class Action {
         }
     }
 
-    //метод для смены состояния с вероятностью 3%
     public void changeState(Car car){
         if (Math.random() < 0.5){
             car.setState(car.getState().toggle());
-           //System.out.println("Состояние машины изменилось");
 
-        }else {
-           // System.out.println("Состояние машины не изменилось");
         }
     }
 
-    //Вывод времени
     public void printTime(LocalDateTime time) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
         System.out.println(time.format(formatter));
