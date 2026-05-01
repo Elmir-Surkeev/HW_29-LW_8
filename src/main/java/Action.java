@@ -5,7 +5,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 public class Action {
-    private final int MAX_COUNT_CARS = 200;
+    private final int MAX_COUNT_CARS = 50;
     private final int MAX_WEIGHT_IN_PARKING = 20;
     private final int DAYS = 30;
     private final int COIN = 2;
@@ -27,7 +27,7 @@ public class Action {
             if (car.getState() == State.ON_PARKING) {
 
                 if (counter < MAX_WEIGHT_IN_PARKING && !car.isParked()) {
-                    Record record = new Record(car);
+                    Record record = new Record(car, i);
                     journal.add(record);
                     car.setParked(true);
                     counter++;
@@ -45,6 +45,7 @@ public class Action {
 
                             if (counterMinutes < 30) {
                                 record.setDeposit(0);
+                                break;
                             }
 
                             long paidMinutes = calculatePaidTime(record);
@@ -146,7 +147,7 @@ public class Action {
     }
 
     public void getDepositByDay() {
-        System.out.println("\"Введите дату (dd.MM.yyyy):");
+        System.out.println("Введите дату (dd.MM.yyyy):");
         String input = sc.next();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
         LocalDate searchDate = LocalDate.parse(input, formatter);
@@ -252,10 +253,7 @@ public class Action {
 
 
     public long calculateMinutes(Record record) {
-        if (record.getLocalDateTimeEnd() == null) {
-            System.out.println("Машина ещё на парковке");
-            return 0;
-        }
+        if (record.getLocalDateTimeEnd() == null) return 0;
 
         long minutes = ChronoUnit.MINUTES.between(
                 record.getLocalDateTimeStart(),
@@ -291,9 +289,8 @@ public class Action {
     }
 
     public void changeState(Car car){
-        if (Math.random() < 0.5){
+        if (Math.random() < 0.03){
             car.setState(car.getState().toggle());
-
         }
     }
 
