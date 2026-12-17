@@ -9,6 +9,7 @@ public class Action {
     private final int MAX_WEIGHT_IN_PARKING = 20;
     private final int DAYS = 30;
     private final int COIN = 2;
+    private final int FREE_MINUTES = 30;
     private final List<Car> cars = new ArrayList<>();
     private List<Record> journal = new ArrayList<>();
     private final Random rand = new Random();
@@ -40,18 +41,9 @@ public class Action {
                         if (record.getCar().getId().equals(car.getId())
                                 && record.getLocalDateTimeEnd() == null) {
                             record.setLocalDateTimeEnd(i);
+                            record.setDeposit(calculateDeposit(record));
 
-                            long counterMinutes = calculateMinutes(record);
-
-                            if (counterMinutes < 30) {
-                                record.setDeposit(0);
-                                break;
-                            }
-
-                            long paidMinutes = calculatePaidTime(record);
-                            long deposit = paidMinutes * COIN;
-                            record.setDeposit(deposit);
-
+                            // место освобождается при любом выезде, даже бесплатном
                             counter--;
                             car.setParked(false);
                             break;
@@ -237,6 +229,14 @@ public class Action {
         if (!found) {
             System.out.println("Машина с Id " + searchId + " не найдена");
         }
+    }
+
+    // стоянка меньше 30 минут бесплатна, иначе платим за каждую минуту с 9 до 21
+    public long calculateDeposit(Record record) {
+        if (calculateMinutes(record) < FREE_MINUTES) {
+            return 0;
+        }
+        return calculatePaidTime(record) * COIN;
     }
 
     public long calculatePaidTime(Record record) {
